@@ -1,0 +1,256 @@
+--========================--
+--        SETUP           --
+--========================--
+
+local player = game.Players.LocalPlayer
+local mouse = player:GetMouse()
+local UIS = game:GetService("UserInputService")
+local RunService = game:GetService("RunService")
+
+--========================--
+--        GUI             --
+--========================--
+
+local gui = Instance.new("ScreenGui", player.PlayerGui)
+gui.Name = "MegaMenu"
+
+local main = Instance.new("Frame", gui)
+main.Size = UDim2.new(0,500,0,350)
+main.Position = UDim2.new(0.5,-250,0.5,-175)
+main.BackgroundColor3 = Color3.fromRGB(30,30,30)
+main.Active = true
+main.Draggable = true
+
+-- Toggle button
+local toggle = Instance.new("TextButton", gui)
+toggle.Size = UDim2.new(0,120,0,40)
+toggle.Position = UDim2.new(0,20,0,20)
+toggle.Text = "Mở / Đóng Menu"
+toggle.BackgroundColor3 = Color3.fromRGB(60,60,60)
+toggle.TextColor3 = Color3.new(1,1,1)
+
+toggle.MouseButton1Click:Connect(function()
+	main.Visible = not main.Visible
+end)
+
+--========================--
+--      TAB SYSTEM        --
+--========================--
+
+local tabFrame = Instance.new("Frame", main)
+tabFrame.Size = UDim2.new(0,120,1,0)
+tabFrame.BackgroundColor3 = Color3.fromRGB(40,40,40)
+
+local pageContainer = Instance.new("Frame", main)
+pageContainer.Size = UDim2.new(1,-120,1,0)
+pageContainer.Position = UDim2.new(0,120,0,0)
+pageContainer.BackgroundTransparency = 1
+
+local page1 = Instance.new("ScrollingFrame", pageContainer)
+page1.Size = UDim2.new(1,0,1,0)
+page1.CanvasSize = UDim2.new(0,0,0,800)
+page1.ScrollBarThickness = 6
+page1.BackgroundTransparency = 1
+
+local page2 = page1:Clone()
+page2.Parent = pageContainer
+page2.Visible = false
+
+-- Tab buttons
+local tab1 = Instance.new("TextButton", tabFrame)
+tab1.Size = UDim2.new(1,0,0,50)
+tab1.Text = "Tính năng"
+tab1.BackgroundColor3 = Color3.fromRGB(70,70,70)
+tab1.TextColor3 = Color3.new(1,1,1)
+
+local tab2 = Instance.new("TextButton", tabFrame)
+tab2.Size = UDim2.new(1,0,0,50)
+tab2.Position = UDim2.new(0,0,0,50)
+tab2.Text = "Kĩ năng"
+tab2.BackgroundColor3 = Color3.fromRGB(70,70,70)
+tab2.TextColor3 = Color3.new(1,1,1)
+
+tab1.MouseButton1Click:Connect(function()
+	page1.Visible = true
+	page2.Visible = false
+end)
+
+tab2.MouseButton1Click:Connect(function()
+	page1.Visible = false
+	page2.Visible = true
+end)
+
+--========================--
+--      NOTIFY FUNC       --
+--========================--
+
+local function notify(text)
+	game.StarterGui:SetCore("SendNotification", {
+		Title = "Thông báo",
+		Text = text,
+		Duration = 2
+	})
+end
+
+--========================--
+--       TÍNH NĂNG        --
+--========================--
+
+local y = 10
+
+local function createButton(text, parent, callback)
+	local btn = Instance.new("TextButton")
+	btn.Size = UDim2.new(1,-20,0,40)
+	btn.Position = UDim2.new(0,10,0,y)
+	btn.Text = text
+	btn.BackgroundColor3 = Color3.fromRGB(60,60,60)
+	btn.TextColor3 = Color3.new(1,1,1)
+	btn.Parent = parent
+	y = y + 50
+	btn.MouseButton1Click:Connect(callback)
+end
+
+-- Speed
+createButton("Speed", page1, function()
+	player.Character.Humanoid.WalkSpeed = 50
+	notify("Đã bật Speed")
+end)
+
+-- Jump
+createButton("Jump", page1, function()
+	player.Character.Humanoid.JumpPower = 120
+	notify("Đã bật Jump")
+end)
+
+-- Infinite Jump
+createButton("Infinite Jump", page1, function()
+	UIS.JumpRequest:Connect(function()
+		player.Character:FindFirstChildOfClass("Humanoid"):ChangeState("Jumping")
+	end)
+	notify("Đã bật Infinite Jump")
+end)
+
+-- Fly
+createButton("Fly", page1, function()
+	local bv = Instance.new("BodyVelocity", player.Character.HumanoidRootPart)
+	bv.MaxForce = Vector3.new(9e9,9e9,9e9)
+	RunService.RenderStepped:Connect(function()
+		bv.Velocity = player.Character.HumanoidRootPart.CFrame.LookVector * 50
+	end)
+	notify("Đã bật Fly")
+end)
+
+-- Noclip
+createButton("Noclip", page1, function()
+	RunService.Stepped:Connect(function()
+		for _,v in pairs(player.Character:GetDescendants()) do
+			if v:IsA("BasePart") then
+				v.CanCollide = false
+			end
+		end
+	end)
+	notify("Đã bật Noclip")
+end)
+
+-- ESP
+createButton("ESP", page1, function()
+	for _,plr in pairs(game.Players:GetPlayers()) do
+		if plr ~= player then
+			local box = Instance.new("BoxHandleAdornment")
+			box.Adornee = plr.Character:WaitForChild("HumanoidRootPart")
+			box.Size = Vector3.new(4,6,1)
+			box.AlwaysOnTop = true
+			box.ZIndex = 5
+			box.Parent = plr.Character
+		end
+	end
+	notify("Đã bật ESP")
+end)
+
+--========================--
+--        KĨ NĂNG         --
+--========================--
+
+y = 10
+
+-- Lỗ đen
+createButton("Lỗ đen", page2, function()
+
+	local blackhole = Instance.new("Part", workspace)
+	blackhole.Shape = Enum.PartType.Ball
+	blackhole.Size = Vector3.new(5,5,5)
+	blackhole.Position = player.Character.HumanoidRootPart.Position + Vector3.new(0,0,-10)
+	blackhole.Anchored = true
+	blackhole.Material = Enum.Material.Neon
+	blackhole.BrickColor = BrickColor.new("Really black")
+
+	local sound = Instance.new("Sound", blackhole)
+	sound.SoundId = "rbxassetid://138186576"
+	sound.Looped = true
+	sound.Volume = 2
+	sound:Play()
+
+	RunService.Heartbeat:Connect(function()
+		blackhole.Size += Vector3.new(0.1,0.1,0.1)
+		blackhole.CFrame *= CFrame.Angles(0,math.rad(5),0)
+
+		for _,v in pairs(workspace:GetDescendants()) do
+			if v:IsA("Humanoid") and v.Parent:FindFirstChild("HumanoidRootPart") then
+				local hrp = v.Parent.HumanoidRootPart
+				hrp.CFrame = hrp.CFrame:Lerp(blackhole.CFrame,0.05)
+				v:TakeDamage(1)
+			end
+		end
+	end)
+
+	notify("Đã tạo Lỗ đen")
+end)
+
+-- Zombie
+createButton("Tạo Zombie", page2, function()
+
+	local zombie = Instance.new("Model", workspace)
+	zombie.Name = "Zombie"
+
+	local hrp = Instance.new("Part")
+	hrp.Size = Vector3.new(2,3,1)
+	hrp.Position = player.Character.HumanoidRootPart.Position + Vector3.new(0,0,-10)
+	hrp.BrickColor = BrickColor.new("Dark green")
+	hrp.Parent = zombie
+	zombie.PrimaryPart = hrp
+
+	local hum = Instance.new("Humanoid", zombie)
+	hum.WalkSpeed = 12
+
+	local roar = Instance.new("Sound", hrp)
+	roar.SoundId = "rbxassetid://138186576"
+	roar.Volume = 3
+	roar:Play()
+
+	RunService.Heartbeat:Connect(function()
+		if player.Character then
+			hum:MoveTo(player.Character.HumanoidRootPart.Position)
+		end
+	end)
+
+	hrp.Touched:Connect(function(hit)
+		local h = hit.Parent:FindFirstChild("Humanoid")
+		if h and hit.Parent ~= player.Character then
+			h:TakeDamage(10)
+			local old = h.WalkSpeed
+			h.WalkSpeed = 6
+
+			local red = Instance.new("ScreenGui", player.PlayerGui)
+			local frame = Instance.new("Frame", red)
+			frame.Size = UDim2.new(1,0,1,0)
+			frame.BackgroundColor3 = Color3.new(1,0,0)
+			frame.BackgroundTransparency = 0.5
+
+			wait(2)
+			h.WalkSpeed = old
+			red:Destroy()
+		end
+	end)
+
+	notify("Đã tạo Zombie")
+end)
